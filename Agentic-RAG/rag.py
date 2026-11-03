@@ -2,7 +2,7 @@ import os
 from getpass import getpass
 from langchain_community.document_loaders import WebBaseLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-
+from langchain_huggingface import HuggingFaceEmbeddings
 
 #configure api keys 
 try:
@@ -49,3 +49,16 @@ print("\n--- Document Chunking Preview ---\n")
 print("Total Chunks Created: ",len(chunk))
 print("\n1st chunk preview:\n")
 print(chunk[0].page_content[:900])
+
+#creating the embeddings of the chunks using Model - all mini lm l6 v2 (384 dimensions)
+#from langchain_huggingface import HuggingFaceEmbeddings
+
+embeddings = HuggingFaceEmbeddings(
+    model_name="sentence-transformers/all-MiniLM-L6-v2",
+    encode_kwargs={"normalize_embeddings": True}
+)
+
+sample_vector = embeddings.embed_query("What is agentic RAG?")
+print("\n--- Embedding Preview ---\n")
+print("Embedding Dimensions: ",len(sample_vector))
+print(sample_vector[:10])
