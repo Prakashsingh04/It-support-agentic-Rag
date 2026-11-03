@@ -1,6 +1,8 @@
 import os 
 from getpass import getpass
 from langchain_community.document_loaders import WebBaseLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
 
 #configure api keys 
 try:
@@ -31,5 +33,19 @@ raw_docs = loader.load()
 print("\n--- Document Verification ---")
 print("Document loaded of length: ",len(raw_docs))
 print("Document Source :", raw_docs[0].metadata.get("source"))
+print("\n --PREVIEW-- \n")
 print("Document Content:",raw_docs[0].page_content[:1500])
 
+#Splitting the document into chunks
+#from langchain_text_splitters import RecursiveCharacterTextSplitter
+splitter =RecursiveCharacterTextSplitter(
+    chunk_size=1000,
+    chunk_overlap=150,
+    add_start_index=True
+)
+chunk=splitter.split_documents(raw_docs)
+
+print("\n--- Document Chunking Preview ---\n")
+print("Total Chunks Created: ",len(chunk))
+print("\n1st chunk preview:\n")
+print(chunk[0].page_content[:900])
