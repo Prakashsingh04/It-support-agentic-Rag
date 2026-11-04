@@ -4,6 +4,9 @@ from langchain_community.document_loaders import WebBaseLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
 
+from pinecone import Pinecone, ServerlessSpec
+from langchain_pinecone import PineconeVectorStore
+import time
 #configure api keys 
 try:
     from dotenv import load_dotenv
@@ -62,3 +65,53 @@ sample_vector = embeddings.embed_query("What is agentic RAG?")
 print("\n--- Embedding Preview ---\n")
 print("Embedding Dimensions: ",len(sample_vector))
 print(sample_vector[:10])
+
+
+#Creating Pinecone Vector Database and Retriever
+
+# from pinecone import Pinecone, ServerlessSpec
+# from langchain_pinecone import PineconeVectorStore
+# import time
+
+INDEX_NAME = "industry-agentic-rag-kb"
+NAMESPACE = "langgraph-agentic-rag"
+
+# Connect to Pinecone
+pc = Pinecone(api_key=os.environ["PINECONE_API_KEY"])
+
+# Create the index only if it does not already exist.
+existing_indexes = [index_info["name"] for index_info in pc.list_indexes()]
+
+if INDEX_NAME not in existing_indexes:
+    pc.create_index(
+        name=INDEX_NAME,
+        dimension=384,       # all-MiniLM-L6-v2 embedding dimension
+        metric="cosine",
+        spec=ServerlessSpec(
+            cloud="aws",
+            region="us-east-1",
+        ),
+    )
+
+    # Wait until Pinecone reports the new index as ready.
+    while not pc.describe_index(INDEX_NAME).status["ready"]:
+        time.sleep(1)
+
+print("Pinecone index ready:", INDEX_NAME)
+
+# Upload the document chunks and create the LangChain vector store.
+vectorstore = PineconeVectorStore.from_documents(
+    documents=chunks,
+    embedding=embeddings,
+    index_name=INDEX_NAME,
+    namespace=NAMESPACE,
+)
+
+retriever = vectorstore.as_retriever(
+    search_kwargs={
+        "k": 4,
+        "namespace": NAMESPACE,
+    }
+)
+
+print("Pinecone vector database and retriever are ready.")
