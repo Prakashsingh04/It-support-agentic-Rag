@@ -101,7 +101,7 @@ print("Pinecone index ready:", INDEX_NAME)
 
 # Upload the document chunks and create the LangChain vector store.
 vectorstore = PineconeVectorStore.from_documents(
-    documents=chunks,
+    documents=chunk,
     embedding=embeddings,
     index_name=INDEX_NAME,
     namespace=NAMESPACE,
@@ -115,3 +115,30 @@ retriever = vectorstore.as_retriever(
 )
 
 print("Pinecone vector database and retriever are ready.")
+
+#Load exisiting index 
+
+#from pinecone import Pinecone
+#from langchain_pinecone import PineconeVectorStore
+
+INDEX_NAME = "industry-agentic-rag-kb"
+NAMESPACE = "langgraph-agentic-rag"
+
+#connecting to pinecone 
+pc=Pinecone(api_key=os.environ["PINECONE_API_KEY"])
+
+index=pc.Index(INDEX_NAME)
+
+vectorstore = PineconeVectorStore(
+    index=index,
+    embedding=embeddings,
+    namespace=NAMESPACE,
+)
+
+retriver =vectorstore.as_retriever(
+    search_kwargs={
+        "k" : 4,
+        "namespace": NAMESPACE,
+    }
+)
+print("Pinecone DB ready for existing index.")
