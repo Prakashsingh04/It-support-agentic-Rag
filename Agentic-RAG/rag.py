@@ -7,6 +7,9 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from pinecone import Pinecone, ServerlessSpec
 from langchain_pinecone import PineconeVectorStore
 import time
+
+from langchain_groq import ChatGroq
+
 #configure api keys 
 try:
     from dotenv import load_dotenv
@@ -135,10 +138,41 @@ vectorstore = PineconeVectorStore(
     namespace=NAMESPACE,
 )
 
-retriver =vectorstore.as_retriever(
+retriever =vectorstore.as_retriever(
     search_kwargs={
         "k" : 4,
         "namespace": NAMESPACE,
     }
 )
 print("Pinecone DB ready for existing index.")
+
+#gtesting the relevent document retrieval using retriever
+query = "What happens if retrieved document are not relevant in Agentic RAG?"
+kb_docs = retriever.invoke(query)
+
+for i,doc in enumerate(kb_docs):
+    print(f"\n--- KB   RESULT {i} ---\n    ")
+    print("Source:", doc.metadata.get("source"))
+    print(doc.page_content[:1000])
+
+
+#initilize the Groq model 
+#from langchain_groq import Groq
+llm = ChatGroq(
+    model = "openai/gpt-oss-20b",
+    temperature =0.1,
+)
+
+print(llm.invoke("Explain Agentic Rag in once scentance ! ").content)
+
+#initializing Tavily web seach 
+#from langchain_tavily import tavilySearch
+
+web_search =tavilySearch(
+    max_result=5,
+    topic="general",
+    include_answers=True,
+    include_raw_content = False,
+)
+
+print ("Tavily web search initialized and ready for use.")
