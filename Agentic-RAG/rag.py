@@ -9,6 +9,12 @@ from langchain_pinecone import PineconeVectorStore
 import time
 
 from langchain_groq import ChatGroq
+from langchain_tavily import TavilySearch
+
+from typing import List,Dict,Literal,Optional
+from typing_extensions import TypedDict
+from pydantic import BaseModel, Field
+from langchain_core.documents import Document
 
 #configure api keys 
 try:
@@ -146,7 +152,7 @@ retriever =vectorstore.as_retriever(
 )
 print("Pinecone DB ready for existing index.")
 
-#gtesting the relevent document retrieval using retriever
+#testing the relevent document retrieval using retriever
 query = "What happens if retrieved document are not relevant in Agentic RAG?"
 kb_docs = retriever.invoke(query)
 
@@ -168,7 +174,7 @@ print(llm.invoke("Explain Agentic Rag in once scentance ! ").content)
 #initializing Tavily web seach 
 #from langchain_tavily import tavilySearch
 
-web_search =tavilySearch(
+web_search =TavilySearch(
     max_result=5,
     topic="general",
     include_answers=True,
@@ -176,3 +182,30 @@ web_search =tavilySearch(
 )
 
 print ("Tavily web search initialized and ready for use.")
+
+#Define Structure Decisions 
+#from typing import List,Dict,Literal,Optional
+#from typing_extensions import TypedDict
+# from pydantic import BaseModel, Field
+# from langchain_core.documents import Document
+
+class RouteDecision(BaseModel):
+    route: Literal["KB","direct"]=Field(
+        description="use KB for questions needed Agentic RAG docs; direct for greetings/simple chat",
+    )
+class EvidenceGrade(BaseModel):
+    grade: Literal["good","weak"]=Field(
+        description="good means evidence can answer the question; weak means not enough evidence"
+    )
+
+class AgentState(TypedDict):
+    question:str
+    current_query:str
+    kb_docs:List[Document]
+    web_results:str
+    kb_grade:str
+    web_grade:str
+    answer:str
+    source_used:str
+    retry_count:int
+    
