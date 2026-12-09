@@ -16,6 +16,8 @@ from typing_extensions import TypedDict
 from pydantic import BaseModel, Field
 from langchain_core.documents import Document
 
+from langchain_core.messages import HumanMessage
+
 #configure api keys 
 try:
     from dotenv import load_dotenv
@@ -337,3 +339,27 @@ def decide_after_web_grade(state:AgentState)->Literal["generate_from_web","rewri
     if state["retry_count"]<MAX_RETRIES:
         return "rewrite_query"
     return "answer_insufficient"
+
+#Node 6 - rewrite query
+#from langchain_core.messages import HumanMessage
+
+def rewrite_query(state:AgentState):
+    question = state["question"]
+    retry_count=state["retry_count"] + 1
+
+    rewritten =llm.invoke(f'''rewrite the user question to be more specific and clear for web search, do not change the meaning of the question. \n\n
+    Rewrite the question for better retrieval and web search.
+
+Rules:
+- Preserve original intent.
+- Make it specific and search-friendly.
+- Do not answer.
+- Return only the rewritten query.
+
+original Question: {question}''').content.strip()
+    
+    print(f"[Query Rewriter] Rewritten Query: {rewritten}")
+    return {
+        "current_query": rewritten,
+        "retry_count": retry_count
+    }
