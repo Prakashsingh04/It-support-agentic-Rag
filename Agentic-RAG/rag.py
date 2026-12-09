@@ -250,3 +250,14 @@ class AgentState(TypedDict):
         if state["source_used"]=="kb":
             return "retriever_kb"
         return "direct_answer"
+
+#Node 2 ( retrive from KB)
+
+    def retrive_kb(state:AgentState):
+        question =state["current_query"]
+        query = state["current_query"]
+        doc=retriever.invoke(query)
+        print(f"[Kb retriver] Query:{query}")
+        print(f"kb[retrieved] {len(doc)} docs")
+        return {"kb_docs":doc}
+        
