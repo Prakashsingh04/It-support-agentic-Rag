@@ -313,3 +313,27 @@ def search_web(state:AgentState):
         "web_results":web_text,
         "source_used":"web"
     }
+
+#node 5- Grade web evidence
+web_grader_llm = llm.with_structured_output(EvidenceGrade,method="json_mode")
+def grade_web_evidence(state:AgentState):
+    question =state["question"]
+    web_results=state["web_results"]
+    grade = web_grader_llm.invoke(f'''you are an expert evidence grader
+    Question: {question}
+    web evidence: {web_results}
+    can this web evidence answer the question?
+    return "good" if yes, return "weak" if no.
+    return your response as a valid json
+    example: {{"grade": "good"}}
+    ''')
+    print("[Web Grader] Evidence Grade:",grade.grade)
+    return {"web_grade":grade.grade}
+    
+MAX_RETRIES = 1
+def decide_after_web_grade(state:AgentState)->Literal["generate_from_web","rewrite_query","answer_insufficient"]:
+    if state["web_grade"]=="good":
+        return "generate_from_web"
+    if state["retry_count"]<MAX_RETRIES:
+        return "rewrite_query"
+    return "answer_insufficient"
