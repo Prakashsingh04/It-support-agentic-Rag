@@ -183,6 +183,10 @@ web_search =TavilySearch(
 
 print ("Tavily web search initialized and ready for use.")
 
+
+
+# AcTUAL ARCHITECTURE IMPLEMENTATION AND PYDANTIC STRUCTURE
+
 #Define Structure Decisions 
 #from typing import List,Dict,Literal,Optional
 #from typing_extensions import TypedDict
@@ -190,7 +194,7 @@ print ("Tavily web search initialized and ready for use.")
 # from langchain_core.documents import Document
 
 class RouteDecision(BaseModel):
-    route: Literal["KB","direct"]=Field(
+    route: Literal["kb","direct"]=Field(
         description="use KB for questions needed Agentic RAG docs; direct for greetings/simple chat",
     )
 class EvidenceGrade(BaseModel):
@@ -209,3 +213,40 @@ class AgentState(TypedDict):
     source_used:str
     retry_count:int
     
+    #Route the question 
+    #Kb= private DB , direct = answer without retrieving from KB
+
+    router_llm=llm.with_structured_output(
+        RouteDecision,method="json_mode"
+    )
+
+    def route_question(state: AgentState):
+        question = state["question"]
+        decision = router_llm.invoke(f"""you are an router for Agentic RAG assistant
+
+        Route to "kb" if the user ask about :
+        -Agentic RAG
+        -Langgraph agentic rag workflows
+        -retrival grading 
+        -query rewriting 
+        -RAG architecture
+        -retrival tools
+        -web fallbacks in RAG
+
+        Route to "direct" only for greetings, simple chat or simple conversation
+        Question : {question} 
+        return response as a valid json 
+        Example: {{"route": "kb"}}
+        """
+        )
+
+        print("[Router]",decision.route)
+        return{
+            "current_query": question,
+            "source_used":decision.route
+        }
+
+    def route_after_router(state: AgentState)->literal["retriever_kb","direct_answer"]):
+        if state["source_used"]=="kb":
+            return "retriever_kb"
+        return "direct_answer"
