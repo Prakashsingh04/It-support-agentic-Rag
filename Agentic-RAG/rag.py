@@ -305,7 +305,7 @@ def search_web(state:AgentState):
             title=item.get("title","")
             url=item.get("url","")
             content=item.get("content","")
-            lines.append(f"Title: {title}\nURL: {url}\Content: {content}")
+            lines.append(f"Title: {title}\nURL: {url}\nContent: {content}")
         web_text="\n\n".join(lines) if lines else str(results)
 
     else:
@@ -362,4 +362,65 @@ original Question: {question}''').content.strip()
     return {
         "current_query": rewritten,
         "retry_count": retry_count
+    }
+
+#Node 7 -generate answer from private KB
+def generate_from_kb(state:AgentState):
+    question =state["question"]
+    context="\n\n".join(
+        f"[Kb Source: {doc.metadata.get('source')}]\n {doc.page_content}"
+        for doc in state["kb_docs"]
+    )
+    answer =llm.invoke(f'''
+    You are an expert Technical instructor answer ONLY the private KB context
+    Rules:
+    -Beginner friendly explanation.
+    -do Not invent unsupported information.
+    -Mention that the answer is based on private KB context.
+    -include source type : Private KB
+
+    Question : {question}
+    Private kb context : {context}
+    ''').content.strip()
+
+    return {
+        "answer": answer,
+        "source_used": "private_kb",
+    }
+
+#Node 8 - generate answer from web search 
+def generate_from_web(state: AgentState):
+    question = state["question"]
+    web_context = state["web_results"]
+    answer= llm.invoke(f'''
+    you are a technical instructor 
+    the private kb was insufficient to answer , so web search was used 
+    Answer using ONLY the web search context
+    Rules : 
+    -Beginner friendly explanation
+    -do not invent unsupported details
+    -Mention that the answer is based on Tavily web search 
+    -Include source type : Web Search
+    -If URLs are present in context, include the most useful URLs in the answer
+    
+    Question : {question}
+    web search context : {web_context }
+    ''').content.strip()
+
+    return {
+        "answer": answer,
+        "source_used": "web_search",
+    }
+
+
+#Node 9 Direct Answer to general questions
+def direct_answer(state:AgentState):
+    question = state["question"]
+    answer = llm.invoke(f'''
+    Respond briefly, naturally and clearly to the user message.
+    message : {question}''').content.strip()
+
+    return {
+        "answer" : answer,
+        "source_used" : "direct_answer"
     }
