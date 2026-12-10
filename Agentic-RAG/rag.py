@@ -424,3 +424,12 @@ def direct_answer(state:AgentState):
         "answer" : answer,
         "source_used" : "direct_answer"
     }
+#Node 10 - Insufficient answerr
+
+def insufficient_answer(state:AgentState):
+    answer = "I'm sorry, I couldn't find sufficient information to answer your question. Please try rephrasing your question or ask a different one."
+    return {
+        "answer": answer,
+        "source_used": "insufficient_answer"
+    })
+    
