@@ -1,11 +1,137 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fa">
+  <title>IT Support | Workspace</title>
+  <meta name="description" content="Enterprise IT support assistant powered by private knowledge retrieval and verified external sources.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='7' fill='%231e293b'/%3E%3Cpath d='M12 12h16v4H12zm0 7h11v4H12zm0 7h16v4H12z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}">
+<script src="{{ url_for('static', path='js/app.js') }}" defer></script>
 </head>
 <body>
-    
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="IT Support home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 5.5h16v3H4zm0 5h11v3H4zm0 5h16v3H4z"/></svg>
+        </span>
+        <span class="brand-copy"><strong>IT Support</strong><small>Internal workspace</small></span>
+      </a>
+
+      <button class="new-chat-button" id="newChatButton" type="button">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>
+        <span>New conversation</span>
+      </button>
+
+      <div class="sidebar-section">
+        <p class="section-label">WORKSPACE</p>
+        <a class="nav-item active" href="#" aria-current="page">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14v9H9l-4 3v-3H3z"/></svg>
+          <span>IT assistant</span>
+        </a>
+      </div>
+
+      <div class="sidebar-note">
+        <span class="status-dot"></span>
+        <div><strong>Support assistant</strong><small>Knowledge retrieval enabled</small></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="footer-mark">IT</span>
+        <div><strong>Enterprise support</strong><small>Internal tools and guidance</small></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span class="breadcrumb-separator">/</span><strong>IT assistant</strong></div>
+        <div class="topbar-right"><span class="environment-label">INTERNAL</span></div>
+      </header>
+
+      <section class="workspace" aria-label="IT support assistant">
+        <div class="conversation-column">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">IT SERVICE DESK</p>
+              <h1>How can we help?</h1>
+              <p class="page-description">Ask about access, devices, security, connectivity, or company IT procedures.</p>
+            </div>
+          </div>
+
+          <div class="conversation" id="conversation" aria-live="polite">
+            <div class="welcome-panel" id="welcomePanel">
+              <div class="welcome-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 3v-3z"/><path d="M8 9h8M8 12.5h5"/></svg>
+              </div>
+              <h2>Start with a question</h2>
+              <p>Your request is checked against the internal knowledge base first. External search is used only when internal evidence is insufficient.</p>
+              <div class="suggestion-list" aria-label="Example questions">
+                <button class="suggestion" type="button" data-question="How do I reset my company password?">
+                  <span><strong>Password reset</strong><small>Account access and recovery</small></span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg>
+                </button>
+                <button class="suggestion" type="button" data-question="I cannot connect to the company VPN. How can I troubleshoot it?">
+                  <span><strong>VPN troubleshooting</strong><small>Connectivity and remote access</small></span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg>
+                </button>
+                <button class="suggestion" type="button" data-question="What should I do if my MFA authentication is not working?">
+                  <span><strong>MFA assistance</strong><small>Authentication and security</small></span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="composer-wrap">
+            <form class="composer" id="questionForm">
+              <label class="sr-only" for="questionInput">Your IT support question</label>
+              <textarea id="questionInput" name="question" rows="1" maxlength="4000" placeholder="Describe your IT issue..." required></textarea>
+              <div class="composer-bottom">
+                <span class="composer-hint">Avoid sharing passwords or sensitive credentials.</span>
+                <button class="send-button" id="sendButton" type="submit" aria-label="Send question">
+                  <span>Send</span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12m-5-5 5 5-5 5"/></svg>
+                </button>
+              </div>
+            </form>
+            <p class="composer-disclaimer">Responses should be checked against company policy before making sensitive system changes.</p>
+          </div>
+        </div>
+
+        <aside class="details-panel" aria-label="Request details">
+          <div class="details-header">
+            <div><p class="eyebrow">TRANSPARENCY</p><h2>Request details</h2></div>
+            <span class="details-state" id="detailsState">IDLE</span>
+          </div>
+          <div class="details-content">
+            <section class="detail-section">
+              <h3>Answer source</h3>
+              <div class="source-card" id="sourceCard">
+                <span class="source-indicator neutral" id="sourceIndicator"></span>
+                <div><strong id="sourceTitle">Awaiting question</strong><p id="sourceDescription">The answer source will appear here after processing.</p></div>
+              </div>
+            </section>
+            <section class="detail-section">
+              <div class="section-heading-row"><h3>Execution trace</h3><span id="traceCount">0 steps</span></div>
+              <ol class="trace-list" id="traceList"><li class="trace-empty">No execution steps yet.</li></ol>
+            </section>
+            <section class="detail-section">
+              <div class="section-heading-row"><h3>Sources</h3><span id="citationCount">0</span></div>
+              <div class="citation-list" id="citationList"><p class="muted-empty">Sources will be listed when available.</p></div>
+            </section>
+          </div>
+          <div class="details-footer">
+            <span class="lock-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20"><rect x="4" y="8" width="12" height="9" rx="1"/><path d="M7 8V5.5a3 3 0 0 1 6 0V8"/></svg>
+            </span>
+            <p>Internal knowledge and external sources are identified separately.</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <div class="sr-only" id="liveStatus" role="status" aria-live="polite"></div>
 </body>
 </html>
